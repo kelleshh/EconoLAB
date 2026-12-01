@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "econolab"
+version = "0.1.0"
+description = "Учебная лаборатория вводной эконометрики"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "dishka==1.7.2",
+    "fastapi==0.121.3",
+    "numpy==2.3.5",
+    "scipy==1.16.3",
+    "pandas==2.3.3",
+    "statsmodels==0.14.6",
+    "uvicorn==0.38.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==8.4.2", "httpx==0.28.1", "playwright==1.56.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+econolab = ["static/**/*", "static/*", "infrastructure/data/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["e2e: сценарии в браузере на запущенном сервере"]
