@@ -65,7 +65,7 @@ def test_invalid_header_size_and_simulation_boundaries(client):
 
 def test_real_dataset_and_robust_inference(client):
     datasets = client.get("/api/datasets").json()
-    assert {"advertising", "production", "engel"} == {d["id"] for d in datasets}
+    assert {"advertising", "production", "engel"} <= {d["id"] for d in datasets}
     data = client.get("/api/datasets/engel").json()
     assert len(data["rows"]) == 235
     classic = client.post("/api/regression", json=spec(data)).json()

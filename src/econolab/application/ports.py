@@ -17,6 +17,14 @@ class DatasetInfo:
     labels: dict[str, str]
     y: str
     x: tuple[str, ...]
+    collection: str
+    observations: int
+    question: str
+    example_model: str
+    units: dict[str, str]
+    source: str
+    source_url: str
+    license: str
 
 
 class UnknownDataset(LookupError):
@@ -33,4 +41,4 @@ class CsvReader(Protocol):
 
 
 class Estimator(Protocol):
-    def fit(self, sample: Sample, covariance: Covariance) -> dict: ...
+    def fit(self, sample: Sample, covariance: Covariance, extended: bool = False) -> dict: ...

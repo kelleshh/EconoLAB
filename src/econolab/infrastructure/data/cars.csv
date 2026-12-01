@@ -1,0 +1,399 @@
+name,weight,cylinders,horsepower,mpg
+chevrolet chevelle malibu,3504,8,130,18
+buick skylark 320,3693,8,165,15
+plymouth satellite,3436,8,150,18
+amc rebel sst,3433,8,150,16
+ford torino,3449,8,140,17
+ford galaxie 500,4341,8,198,15
+chevrolet impala,4354,8,220,14
+plymouth fury iii,4312,8,215,14
+pontiac catalina,4425,8,225,14
+amc ambassador dpl,3850,8,190,15
+dodge challenger se,3563,8,170,15
+plymouth 'cuda 340,3609,8,160,14
+chevrolet monte carlo,3761,8,150,15
+buick estate wagon (sw),3086,8,225,14
+toyota corona mark ii,2372,4,95,24
+plymouth duster,2833,6,95,22
+amc hornet,2774,6,97,18
+ford maverick,2587,6,85,21
+datsun pl510,2130,4,88,27
+volkswagen 1131 deluxe sedan,1835,4,46,26
+peugeot 504,2672,4,87,25
+audi 100 ls,2430,4,90,24
+saab 99e,2375,4,95,25
+bmw 2002,2234,4,113,26
+amc gremlin,2648,6,90,21
+ford f250,4615,8,215,10
+chevy c20,4376,8,200,10
+dodge d200,4382,8,210,11
+hi 1200d,4732,8,193,9
+datsun pl510,2130,4,88,27
+chevrolet vega 2300,2264,4,90,28
+toyota corona,2228,4,95,25
+ford pinto,2046,4,,25
+amc gremlin,2634,6,100,19
+plymouth satellite custom,3439,6,105,16
+chevrolet chevelle malibu,3329,6,100,17
+ford torino 500,3302,6,88,19
+amc matador,3288,6,100,18
+chevrolet impala,4209,8,165,14
+pontiac catalina brougham,4464,8,175,14
+ford galaxie 500,4154,8,153,14
+plymouth fury iii,4096,8,150,14
+dodge monaco (sw),4955,8,180,12
+ford country squire (sw),4746,8,170,13
+pontiac safari (sw),5140,8,175,13
+amc hornet sportabout (sw),2962,6,110,18
+chevrolet vega (sw),2408,4,72,22
+pontiac firebird,3282,6,100,19
+ford mustang,3139,6,88,18
+mercury capri 2000,2220,4,86,23
+opel 1900,2123,4,90,28
+peugeot 304,2074,4,70,30
+fiat 124b,2065,4,76,30
+toyota corolla 1200,1773,4,65,31
+datsun 1200,1613,4,69,35
+volkswagen model 111,1834,4,60,27
+plymouth cricket,1955,4,70,26
+toyota corona hardtop,2278,4,95,24
+dodge colt hardtop,2126,4,80,25
+volkswagen type 3,2254,4,54,23
+chevrolet vega,2408,4,90,20
+ford pinto runabout,2226,4,86,21
+chevrolet impala,4274,8,165,13
+pontiac catalina,4385,8,175,14
+plymouth fury iii,4135,8,150,15
+ford galaxie 500,4129,8,153,14
+amc ambassador sst,3672,8,150,17
+mercury marquis,4633,8,208,11
+buick lesabre custom,4502,8,155,13
+oldsmobile delta 88 royale,4456,8,160,12
+chrysler newport royal,4422,8,190,13
+mazda rx2 coupe,2330,3,97,19
+amc matador (sw),3892,8,150,15
+chevrolet chevelle concours (sw),4098,8,130,13
+ford gran torino (sw),4294,8,140,13
+plymouth satellite custom (sw),4077,8,150,14
+volvo 145e (sw),2933,4,112,18
+volkswagen 411 (sw),2511,4,76,22
+peugeot 504 (sw),2979,4,87,21
+renault 12 (sw),2189,4,69,26
+ford pinto (sw),2395,4,86,22
+datsun 510 (sw),2288,4,92,28
+toyouta corona mark ii (sw),2506,4,97,23
+dodge colt (sw),2164,4,80,28
+toyota corolla 1600 (sw),2100,4,88,27
+buick century 350,4100,8,175,13
+amc matador,3672,8,150,14
+chevrolet malibu,3988,8,145,13
+ford gran torino,4042,8,137,14
+dodge coronet custom,3777,8,150,15
+mercury marquis brougham,4952,8,198,12
+chevrolet caprice classic,4464,8,150,13
+ford ltd,4363,8,158,13
+plymouth fury gran sedan,4237,8,150,14
+chrysler new yorker brougham,4735,8,215,13
+buick electra 225 custom,4951,8,225,12
+amc ambassador brougham,3821,8,175,13
+plymouth valiant,3121,6,105,18
+chevrolet nova custom,3278,6,100,16
+amc hornet,2945,6,100,18
+ford maverick,3021,6,88,18
+plymouth duster,2904,6,95,23
+volkswagen super beetle,1950,4,46,26
+chevrolet impala,4997,8,150,11
+ford country,4906,8,167,12
+plymouth custom suburb,4654,8,170,13
+oldsmobile vista cruiser,4499,8,180,12
+amc gremlin,2789,6,100,18
+toyota carina,2279,4,88,20
+chevrolet vega,2401,4,72,21
+datsun 610,2379,4,94,22
+maxda rx3,2124,3,90,18
+ford pinto,2310,4,85,19
+mercury capri v6,2472,6,107,21
+fiat 124 sport coupe,2265,4,90,26
+chevrolet monte carlo s,4082,8,145,15
+pontiac grand prix,4278,8,230,16
+fiat 128,1867,4,49,29
+opel manta,2158,4,75,24
+audi 100ls,2582,4,91,20
+volvo 144ea,2868,4,112,19
+dodge dart custom,3399,8,150,15
+saab 99le,2660,4,110,24
+toyota mark ii,2807,6,122,20
+oldsmobile omega,3664,8,180,11
+plymouth duster,3102,6,95,20
+ford maverick,2875,6,,21
+amc hornet,2901,6,100,19
+chevrolet nova,3336,6,100,15
+datsun b210,1950,4,67,31
+ford pinto,2451,4,80,26
+toyota corolla 1200,1836,4,65,32
+chevrolet vega,2542,4,75,25
+chevrolet chevelle malibu classic,3781,6,100,16
+amc matador,3632,6,110,16
+plymouth satellite sebring,3613,6,105,18
+ford gran torino,4141,8,140,16
+buick century luxus (sw),4699,8,150,13
+dodge coronet custom (sw),4457,8,150,14
+ford gran torino (sw),4638,8,140,14
+amc matador (sw),4257,8,150,14
+audi fox,2219,4,83,29
+volkswagen dasher,1963,4,67,26
+opel manta,2300,4,78,26
+toyota corona,1649,4,52,31
+datsun 710,2003,4,61,32
+dodge colt,2125,4,75,28
+fiat 128,2108,4,75,24
+fiat 124 tc,2246,4,75,26
+honda civic,2489,4,97,24
+subaru,2391,4,93,26
+fiat x1.9,2000,4,67,31
+plymouth valiant custom,3264,6,95,19
+chevrolet nova,3459,6,105,18
+mercury monarch,3432,6,72,15
+ford maverick,3158,6,72,15
+pontiac catalina,4668,8,170,16
+chevrolet bel air,4440,8,145,15
+plymouth grand fury,4498,8,150,16
+ford ltd,4657,8,148,14
+buick century,3907,6,110,17
+chevroelt chevelle malibu,3897,6,105,16
+amc matador,3730,6,110,15
+plymouth fury,3785,6,95,18
+buick skyhawk,3039,6,110,21
+chevrolet monza 2+2,3221,8,110,20
+ford mustang ii,3169,8,129,13
+toyota corolla,2171,4,75,29
+ford pinto,2639,4,83,23
+amc gremlin,2914,6,100,20
+pontiac astro,2592,4,78,23
+toyota corona,2702,4,96,24
+volkswagen dasher,2223,4,71,25
+datsun 710,2545,4,97,24
+ford pinto,2984,6,97,18
+volkswagen rabbit,1937,4,70,29
+amc pacer,3211,6,90,19
+audi 100ls,2694,4,95,23
+peugeot 504,2957,4,88,23
+volvo 244dl,2945,4,98,22
+saab 99le,2671,4,115,25
+honda civic cvcc,1795,4,53,33
+fiat 131,2464,4,86,28
+opel 1900,2220,4,81,25
+capri ii,2572,4,92,25
+dodge colt,2255,4,79,26
+renault 12tl,2202,4,83,27
+chevrolet chevelle malibu classic,4215,8,140,17.5
+dodge coronet brougham,4190,8,150,16
+amc matador,3962,8,120,15.5
+ford gran torino,4215,8,152,14.5
+plymouth valiant,3233,6,100,22
+chevrolet nova,3353,6,105,22
+ford maverick,3012,6,81,24
+amc hornet,3085,6,90,22.5
+chevrolet chevette,2035,4,52,29
+chevrolet woody,2164,4,60,24.5
+vw rabbit,1937,4,70,29
+honda civic,1795,4,53,33
+dodge aspen se,3651,6,100,20
+ford granada ghia,3574,6,78,18
+pontiac ventura sj,3645,6,110,18.5
+amc pacer d/l,3193,6,95,17.5
+volkswagen rabbit,1825,4,71,29.5
+datsun b-210,1990,4,70,32
+toyota corolla,2155,4,75,28
+ford pinto,2565,4,72,26.5
+volvo 245,3150,4,102,20
+plymouth volare premier v8,3940,8,150,13
+peugeot 504,3270,4,88,19
+toyota mark ii,2930,6,108,19
+mercedes-benz 280s,3820,6,120,16.5
+cadillac seville,4380,8,180,16.5
+chevy c10,4055,8,145,13
+ford f108,3870,8,130,13
+dodge d100,3755,8,150,13
+honda accord cvcc,2045,4,68,31.5
+buick opel isuzu deluxe,2155,4,80,30
+renault 5 gtl,1825,4,58,36
+plymouth arrow gs,2300,4,96,25.5
+datsun f-10 hatchback,1945,4,70,33.5
+chevrolet caprice classic,3880,8,145,17.5
+oldsmobile cutlass supreme,4060,8,110,17
+dodge monaco brougham,4140,8,145,15.5
+mercury cougar brougham,4295,8,130,15
+chevrolet concours,3520,6,110,17.5
+buick skylark,3425,6,105,20.5
+plymouth volare custom,3630,6,100,19
+ford granada,3525,6,98,18.5
+pontiac grand prix lj,4220,8,180,16
+chevrolet monte carlo landau,4165,8,170,15.5
+chrysler cordoba,4325,8,190,15.5
+ford thunderbird,4335,8,149,16
+volkswagen rabbit custom,1940,4,78,29
+pontiac sunbird coupe,2740,4,88,24.5
+toyota corolla liftback,2265,4,75,26
+ford mustang ii 2+2,2755,4,89,25.5
+chevrolet chevette,2051,4,63,30.5
+dodge colt m/m,2075,4,83,33.5
+subaru dl,1985,4,67,30
+volkswagen dasher,2190,4,78,30.5
+datsun 810,2815,6,97,22
+bmw 320i,2600,4,110,21.5
+mazda rx-4,2720,3,110,21.5
+volkswagen rabbit custom diesel,1985,4,48,43.1
+ford fiesta,1800,4,66,36.1
+mazda glc deluxe,1985,4,52,32.8
+datsun b210 gx,2070,4,70,39.4
+honda civic cvcc,1800,4,60,36.1
+oldsmobile cutlass salon brougham,3365,8,110,19.9
+dodge diplomat,3735,8,140,19.4
+mercury monarch ghia,3570,8,139,20.2
+pontiac phoenix lj,3535,6,105,19.2
+chevrolet malibu,3155,6,95,20.5
+ford fairmont (auto),2965,6,85,20.2
+ford fairmont (man),2720,4,88,25.1
+plymouth volare,3430,6,100,20.5
+amc concord,3210,6,90,19.4
+buick century special,3380,6,105,20.6
+mercury zephyr,3070,6,85,20.8
+dodge aspen,3620,6,110,18.6
+amc concord d/l,3410,6,120,18.1
+chevrolet monte carlo landau,3425,8,145,19.2
+buick regal sport coupe (turbo),3445,6,165,17.7
+ford futura,3205,8,139,18.1
+dodge magnum xe,4080,8,140,17.5
+chevrolet chevette,2155,4,68,30
+toyota corona,2560,4,95,27.5
+datsun 510,2300,4,97,27.2
+dodge omni,2230,4,75,30.9
+toyota celica gt liftback,2515,4,95,21.1
+plymouth sapporo,2745,4,105,23.2
+oldsmobile starfire sx,2855,4,85,23.8
+datsun 200-sx,2405,4,97,23.9
+audi 5000,2830,5,103,20.3
+volvo 264gl,3140,6,125,17
+saab 99gle,2795,4,115,21.6
+peugeot 604sl,3410,6,133,16.2
+volkswagen scirocco,1990,4,71,31.5
+honda accord lx,2135,4,68,29.5
+pontiac lemans v6,3245,6,115,21.5
+mercury zephyr 6,2990,6,85,19.8
+ford fairmont 4,2890,4,88,22.3
+amc concord dl 6,3265,6,90,20.2
+dodge aspen 6,3360,6,110,20.6
+chevrolet caprice classic,3840,8,130,17
+ford ltd landau,3725,8,129,17.6
+mercury grand marquis,3955,8,138,16.5
+dodge st. regis,3830,8,135,18.2
+buick estate wagon (sw),4360,8,155,16.9
+ford country squire (sw),4054,8,142,15.5
+chevrolet malibu classic (sw),3605,8,125,19.2
+chrysler lebaron town @ country (sw),3940,8,150,18.5
+vw rabbit custom,1925,4,71,31.9
+maxda glc deluxe,1975,4,65,34.1
+dodge colt hatchback custom,1915,4,80,35.7
+amc spirit dl,2670,4,80,27.4
+mercedes benz 300d,3530,5,77,25.4
+cadillac eldorado,3900,8,125,23
+peugeot 504,3190,4,71,27.2
+oldsmobile cutlass salon brougham,3420,8,90,23.9
+plymouth horizon,2200,4,70,34.2
+plymouth horizon tc3,2150,4,70,34.5
+datsun 210,2020,4,65,31.8
+fiat strada custom,2130,4,69,37.3
+buick skylark limited,2670,4,90,28.4
+chevrolet citation,2595,6,115,28.8
+oldsmobile omega brougham,2700,6,115,26.8
+pontiac phoenix,2556,4,90,33.5
+vw rabbit,2144,4,76,41.5
+toyota corolla tercel,1968,4,60,38.1
+chevrolet chevette,2120,4,70,32.1
+datsun 310,2019,4,65,37.2
+chevrolet citation,2678,4,90,28
+ford fairmont,2870,4,88,26.4
+amc concord,3003,4,90,24.3
+dodge aspen,3381,6,90,19.1
+audi 4000,2188,4,78,34.3
+toyota corona liftback,2711,4,90,29.8
+mazda 626,2542,4,75,31.3
+datsun 510 hatchback,2434,4,92,37
+toyota corolla,2265,4,75,32.2
+mazda glc,2110,4,65,46.6
+dodge colt,2800,4,105,27.9
+datsun 210,2110,4,65,40.8
+vw rabbit c (diesel),2085,4,48,44.3
+vw dasher (diesel),2335,4,48,43.4
+audi 5000s (diesel),2950,5,67,36.4
+mercedes-benz 240d,3250,4,67,30
+honda civic 1500 gl,1850,4,67,44.6
+renault lecar deluxe,1835,4,,40.9
+subaru dl,2145,4,67,33.8
+vokswagen rabbit,1845,4,62,29.8
+datsun 280-zx,2910,6,132,32.7
+mazda rx-7 gs,2420,3,100,23.7
+triumph tr7 coupe,2500,4,88,35
+ford mustang cobra,2905,4,,23.6
+honda accord,2290,4,72,32.4
+plymouth reliant,2490,4,84,27.2
+buick skylark,2635,4,84,26.6
+dodge aries wagon (sw),2620,4,92,25.8
+chevrolet citation,2725,6,110,23.5
+plymouth reliant,2385,4,84,30
+toyota starlet,1755,4,58,39.1
+plymouth champ,1875,4,64,39
+honda civic 1300,1760,4,60,35.1
+subaru,2065,4,67,32.3
+datsun 210 mpg,1975,4,65,37
+toyota tercel,2050,4,62,37.7
+mazda glc 4,1985,4,68,34.1
+plymouth horizon 4,2215,4,63,34.7
+ford escort 4w,2045,4,65,34.4
+ford escort 2h,2380,4,65,29.9
+volkswagen jetta,2190,4,74,33
+renault 18i,2320,4,,34.5
+honda prelude,2210,4,75,33.7
+toyota corolla,2350,4,75,32.4
+datsun 200sx,2615,4,100,32.9
+mazda 626,2635,4,74,31.6
+peugeot 505s turbo diesel,3230,4,80,28.1
+volvo diesel,3160,6,76,30.7
+toyota cressida,2900,6,116,25.4
+datsun 810 maxima,2930,6,120,24.2
+buick century,3415,6,110,22.4
+oldsmobile cutlass ls,3725,8,105,26.6
+ford granada gl,3060,6,88,20.2
+chrysler lebaron salon,3465,6,85,17.6
+chevrolet cavalier,2605,4,88,28
+chevrolet cavalier wagon,2640,4,88,27
+chevrolet cavalier 2-door,2395,4,88,34
+pontiac j2000 se hatchback,2575,4,85,31
+dodge aries se,2525,4,84,29
+pontiac phoenix,2735,4,90,27
+ford fairmont futura,2865,4,92,24
+amc concord dl,3035,4,,23
+volkswagen rabbit l,1980,4,74,36
+mazda glc custom l,2025,4,68,37
+mazda glc custom,1970,4,68,31
+plymouth horizon miser,2125,4,63,38
+mercury lynx l,2125,4,70,36
+nissan stanza xe,2160,4,88,36
+honda accord,2205,4,75,36
+toyota corolla,2245,4,70,34
+honda civic,1965,4,67,38
+honda civic (auto),1965,4,67,32
+datsun 310 gx,1995,4,67,38
+buick century limited,2945,6,110,25
+oldsmobile cutlass ciera (diesel),3015,6,85,38
+chrysler lebaron medallion,2585,4,92,26
+ford granada l,2835,6,112,22
+toyota celica gt,2665,4,96,32
+dodge charger 2.2,2370,4,84,36
+chevrolet camaro,2950,4,90,27
+ford mustang gl,2790,4,86,27
+vw pickup,2130,4,52,44
+dodge rampage,2295,4,84,32
+ford ranger,2625,4,79,28
+chevy s-10,2720,4,82,31
