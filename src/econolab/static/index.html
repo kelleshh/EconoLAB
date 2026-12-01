@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#141c34" />
+    <title>EconoLAB · Лаборатория</title>
+    <link rel="icon" href="/static/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/lab.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">К содержанию</a>
+    <aside class="sidebar">
+      <a
+        class="brand"
+        href="#manual"
+        aria-label="EconoLAB — открыть лабораторию"
+        ><img src="/static/mark.svg" alt="" /><span>Econo<b>LAB</b></span></a
+      >
+      <button id="nav-toggle" aria-expanded="false" aria-controls="navigation">
+        Разделы
+      </button>
+      <nav id="navigation" aria-label="Разделы"></nav>
+    </aside>
+    <div class="shell">
+      <header class="topbar">
+        <div class="breadcrumbs">
+          <span class="crumb-icon" aria-hidden="true"></span
+          ><span id="section-name">Лаборатория</span><span class="slash">/</span
+          ><span id="crumb"></span>
+        </div>
+        <a class="help" href="#help"
+          ><span aria-hidden="true">?</span>Справка</a
+        >
+      </header>
+      <main id="content" tabindex="-1"></main>
+    </div>
+    <noscript
+      >Для работы ползунков и графиков включите JavaScript в браузере.</noscript
+    >
+  </body>
+</html>
