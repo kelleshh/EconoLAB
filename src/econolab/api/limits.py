@@ -14,6 +14,7 @@ class ModelBodyLimit:
         if scope["type"] != "http" or scope["path"] not in (
             "/api/regression",
             "/api/manual",
+            "/api/tests",
         ):
             await self.app(scope, receive, send)
             return
