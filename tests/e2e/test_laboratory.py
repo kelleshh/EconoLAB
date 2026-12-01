@@ -6,7 +6,7 @@ pytestmark = pytest.mark.e2e
 
 
 def test_manual_minimum_and_reset(page, lab_url):
-    page.goto(lab_url)
+    page.goto(lab_url + "/#manual")
     metric = (
         page.locator(".metric").filter(has_text="SSE ручной прямой").locator("strong")
     )
@@ -19,7 +19,7 @@ def test_manual_minimum_and_reset(page, lab_url):
     expect(metric).to_have_text("24")
 
 
-def test_point_replacement_and_plane_slice(page, lab_url):
+def test_point_replacement_and_manual_plane(page, lab_url):
     page.goto(lab_url + "/#point")
     page.get_by_label("Положение точки").select_option("against")
     expect(page.locator("#results")).to_contain_text("11,022")
@@ -38,7 +38,8 @@ def test_point_replacement_and_plane_slice(page, lab_url):
     page.locator("#mode").select_option("manual")
     page.locator("#p1-number").fill("4")
     expect(page.locator("#formula")).to_contain_text("4 x₁")
-    expect(page.locator("#slice-z-chart svg")).to_be_visible()
+    expect(page.locator("#results")).to_contain_text("SSE")
+    expect(page.locator("#slice-z-chart")).to_have_count(0)
 
 
 def test_csv_import_validation_and_recovery(page, lab_url):
@@ -59,7 +60,8 @@ def test_csv_import_validation_and_recovery(page, lab_url):
     )
     page.locator("#drop-missing").check()
     page.locator("#estimate").click()
-    expect(page.locator("#analysis-result")).to_contain_text("1,9")
+    page.get_by_role("button", name="Коэффициенты", exact=True).click()
+    expect(page.locator("#report-body")).to_contain_text("1,9")
     page.locator("#covariance").select_option("HC3")
     page.locator("#estimate").click()
     expect(page.locator("#analysis-result")).to_contain_text("HC3")
@@ -67,7 +69,7 @@ def test_csv_import_validation_and_recovery(page, lab_url):
 
 def test_mobile_navigation(page, lab_url):
     page.set_viewport_size({"width": 390, "height": 844})
-    page.goto(lab_url)
+    page.goto(lab_url + "/#manual")
     expect(page.locator("#chart svg")).to_be_visible()
     page.locator("#nav-toggle").click()
     page.locator('nav a[href="#cases"]').click()
@@ -99,6 +101,7 @@ def test_flat_predictions_and_keyboard_skip_preserve_csv(page, lab_url):
         }
     )
     page.locator("#estimate").click()
+    page.locator("#analyzer-plot").select_option("resid")
     points = page.locator("#analysis-plot circle")
     expect(points).to_have_count(4)
     positions = points.evaluate_all(

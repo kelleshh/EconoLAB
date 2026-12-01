@@ -1,19 +1,16 @@
 import {
   $,
   api,
-  block,
-  bodyFor,
   check,
-  controlTitle,
   esc,
   heading,
   label,
-  metrics,
   num,
   post,
   table,
 } from "./view.js";
-import { plot2d, planePlot } from "./plots.js";
+import { mountGraphs } from "./analysis-graphs.js";
+import { mountSampleTests } from "./sample-tests.js";
 
 const option = (value, text) =>
   `<option value="${esc(value)}">${esc(text)}</option>`;
@@ -65,63 +62,14 @@ function numericPreview(ds) {
             : cell,
       ),
     );
-  return `<details class="card report"><summary>Предпросмотр данных · ${ds.rows.length} строк</summary>
-    <p>${esc(ds.description || "")}</p>${table(headers, rows)}
+  return `<details open><summary>Первые строки · ${ds.rows.length} строк</summary>
+    ${table(headers, rows)}
     <p class="mini">Показано строк: ${rows.length} из ${ds.rows.length}.</p></details>`;
 }
 
-function diagnosticReport(ds, model) {
-  const { lm, p_value } = model.breusch_pagan;
-  const bp =
-    p_value === null
-      ? "Для этих остатков тест не определён."
-      : p_value < 0.05
-        ? "На уровне 5% данные дают основания отвергнуть гипотезу о постоянной дисперсии."
-        : "На уровне 5% оснований отвергнуть гипотезу о постоянной дисперсии недостаточно.";
-  const vifRows = model.vif.map((v) => [label(ds, v.name), num(v.value)]);
-  const corr = ds.x.map((key, i) => [
-    label(ds, key),
-    ...model.correlation[i].map((v) => num(v)),
-  ]);
-  const sorted = model.row_indices
-    .map((_, i) => i)
-    .sort(
-      (i, j) =>
-        (model.cooks_d[j] ?? -Infinity) - (model.cooks_d[i] ?? -Infinity),
-    )
-    .slice(0, 10);
-  const influence = sorted.map((i) => [
-    model.row_indices[i] + 1,
-    num(model.leverage[i]),
-    num(model.studentized[i]),
-    num(model.cooks_d[i]),
-  ]);
-  return block(
-    "Диагностика",
-    `<details open><summary>Дисперсия ошибок</summary>
-    <p>Тест Бройша — Пагана в версии Кёнкера. LM = ${num(lm)}, p = ${esc(pValueText(p_value))}. ${bp}</p></details>
-    <details><summary>Мультиколлинеарность</summary><p>VIF показывает, во сколько раз линейная связь с другими X увеличивает дисперсию оценки коэффициента при прочих равных в классической модели.</p>
-    ${table(["Переменная", "VIF"], vifRows)}<h3>Корреляции регрессоров</h3>${table(["X", ...ds.x.map((k) => label(ds, k))], corr)}</details>
-    <details><summary>Влияние наблюдений</summary><p>До десяти строк с наибольшим расстоянием Кука в текущей модели. Номер строки отсчитывается от первого наблюдения исходной таблицы. Сопоставьте положение по X и величину остатка.</p>
-    ${table(["Строка", "Рычаг", "Внешне студ. остаток", "D Кука"], influence)}</details>
-    <details><summary>Предпосылки модели</summary><p>Независимость наблюдений оценивают по способу сбора данных. Для экзогенности требуется обосновать, что средняя ошибка при заданных X равна нулю. График и статистические тесты одной регрессии этого установить не позволяют.</p></details>`,
-  );
-}
-
-function renderReport(ds, model) {
-  const rows = model.row_indices.map((i) => ds.rows[i]);
-  const field = (key) => rows.map((row) => row[ds.columns.indexOf(key)]);
-  const headers = [
-    "Коэффициент",
-    "Оценка",
-    "SE",
-    "t",
-    "p",
-    "ДИ 2,5%",
-    "ДИ 97,5%",
-  ];
-  const terms = model.coefficients.map((c, i) => [
-    i ? label(ds, ds.x[i - 1]) : "Константа",
+function terms(ds, model) {
+  return model.coefficients.map((c, i) => [
+    i ? label(ds, c.name) : "Константа",
     c.estimate,
     c.se,
     c.t,
@@ -129,277 +77,383 @@ function renderReport(ds, model) {
     c.ci_low,
     c.ci_high,
   ]);
-  const mode =
-    model.covariance === "HC3" ? "HC3, t-аппроксимация" : "классические";
-  const tabs = [
-    option("resid", "Остатки и прогноз"),
-    option("observed", "Наблюдения и модель"),
-  ].join("");
-  $("#analysis-result").innerHTML =
-    metrics([
-      ["Наблюдения", model.n],
-      ["R²", num(model.r2)],
-      ["Скорр. R²", num(model.adjusted_r2)],
-      ["SER", num(model.ser)],
-    ]) +
-    block(
-      "Коэффициенты МНК",
-      `<p class="mini">Y: ${esc(label(ds, ds.y))} · X: ${esc(ds.x.map((k) => label(ds, k)).join(", "))}. Стандартные ошибки: ${mode}. Доверительные интервалы 95%. Исключено строк: ${model.dropped}.</p>
-    ${table(
-      headers,
-      terms.map((row) =>
-        row.map((v, i) => (i === 0 ? v : i === 4 ? pValueText(v) : num(v, 4))),
-      ),
-    )}
-    <p class="small-note">SSE = ${num(model.sse)}. Остаточных степеней свободы: ${model.df_resid}. Ранг: ${model.rank}.</p>
-    ${model.warnings.map((w) => '<p class="small-note">' + esc(w) + "</p>").join("")}
-    <div class="buttons"><button id="download-coef" class="btn">Коэффициенты в CSV</button>
-    <button id="download-sample" class="btn">Выборка и остатки в CSV</button></div>`,
-    ) +
-    block(
-      "Графики модели",
-      selects("analyzer-plot", "График", tabs) +
-        '<div id="analysis-plot"></div><div id="plane-angle"></div>',
-    ) +
-    diagnosticReport(ds, model);
+}
 
+function coefficients(ds, model) {
+  const headers = ["Коэффициент", "Оценка", "SE", "t", "p", "95% ДИ от", "до"];
+  const data = terms(ds, model);
+  const html = table(
+    headers,
+    data.map((row) =>
+      row.map((v, j) => (j === 0 ? v : j === 4 ? pValueText(v) : num(v, 5))),
+    ),
+  );
+  const names = [
+    "Строка",
+    ds.y,
+    ...ds.x,
+    "Факт (" + model.y_label + ")",
+    "Прогноз (" + model.y_label + ")",
+    "Остаток (" + model.y_label + ")",
+    "Рычаг",
+    "D Кука",
+  ];
+  const pane = $("#report-body");
+  pane.innerHTML = `<h2>Коэффициенты МНК</h2><p class="mini">Зависимая переменная — ${esc(model.y_label)}. Стандартные ошибки — ${model.covariance === "HC3" ? "HC3, t-приближение" : "классические"}.</p>
+    ${html}<p class="small-note">SSE = ${num(model.sse)} · SER = ${num(model.ser)} · остаточные степени свободы = ${model.df_resid}.</p>
+    <div class="buttons report-download"><button id="download-coef" class="btn" type="button">Коэффициенты в CSV</button><button id="download-sample" class="btn" type="button">Выборка и остатки в CSV</button></div>`;
   $("#download-coef").onclick = () =>
-    exportTable("coefficients.csv", headers, terms);
+    exportTable("coefficients.csv", headers, data);
   $("#download-sample").onclick = () =>
     exportTable(
       "observations.csv",
-      [
-        "Строка",
-        ds.y,
-        ...ds.x,
-        "Прогноз",
-        "Остаток",
-        "Рычаг",
-        "D Кука",
-        "Внешне студентизированный остаток",
-      ],
-      rows.map((row, i) => [
-        model.row_indices[i] + 1,
-        ...[ds.y, ...ds.x].map((key) => row[ds.columns.indexOf(key)]),
+      names,
+      model.row_indices.map((idx, i) => [
+        idx + 1,
+        ...[ds.y, ...ds.x].map((key) => ds.rows[idx][ds.columns.indexOf(key)]),
+        model.y_observed[i],
         model.fitted[i],
         model.residuals[i],
         model.leverage[i],
         model.cooks_d[i],
-        model.studentized[i],
       ]),
     );
-
-  // Keep SVG rendering bounded. Include extrema to retain the full three-dimensional axis spans.
-  const y = field(ds.y),
-    xs = ds.x.map(field);
-  const cap = Math.min(400, model.n);
-  const indices = new Set(
-    Array.from({ length: cap }, (_, i) =>
-      Math.floor((i * (model.n - 1)) / (cap - 1)),
-    ),
-  );
-  for (const column of [y, ...xs, model.fitted, model.residuals]) {
-    indices.add(column.indexOf(Math.min(...column)));
-    indices.add(column.indexOf(Math.max(...column)));
-  }
-  const positions = [...indices].sort((a, b) => a - b);
-  const sampled = (values) => positions.map((i) => values[i]);
-  const c = model.coefficients.map((v) => v.estimate);
-  function draw() {
-    const observed = $("#analyzer-plot").value === "observed";
-    let plot;
-    if (observed && xs.length === 2) {
-      const angle = (Number($("#analysis-angle").value) * Math.PI) / 180;
-      plot = planePlot(
-        sampled(xs[0]),
-        sampled(xs[1]),
-        sampled(y),
-        c,
-        { angle, elevation: 0.4, zoom: 1 },
-        false,
-        [...ds.x, ds.y].map((k) => label(ds, k)),
-      );
-    } else if (observed && xs.length === 1) {
-      plot = plot2d({
-        x: sampled(xs[0]),
-        y: sampled(y),
-        lines: [{ b0: c[0], b1: c[1] }],
-        xLabel: label(ds, ds.x[0]),
-        yLabel: label(ds, ds.y),
-        title: "Наблюдения и прямая МНК",
-      });
-    } else {
-      plot = plot2d({
-        x: sampled(model.fitted),
-        y: sampled(observed ? y : model.residuals),
-        zero: !observed,
-        lines: observed ? [{ b0: 0, b1: 1 }] : [],
-        xLabel: "Прогноз ŷ",
-        yLabel: observed ? label(ds, ds.y) : "Остаток e",
-        title: observed
-          ? "Наблюдения против прогноза, линия y = ŷ"
-          : "Остатки против прогноза",
-      });
-    }
-    const note =
-      positions.length < model.n
-        ? `На графике ${positions.length} из ${model.n} наблюдений. Оценка использует всю выборку.`
-        : "";
-    $("#analysis-plot").innerHTML = plot + '<p class="mini">' + note + "</p>";
-  }
-  function changePlot() {
-    const plane = xs.length === 2 && $("#analyzer-plot").value === "observed";
-    $("#plane-angle").innerHTML = plane
-      ? '<label class="label" for="analysis-angle">Поворот плоскости</label><input type="range" id="analysis-angle" min="-180" max="180" value="35">'
-      : "";
-    if (plane) $("#analysis-angle").oninput = draw;
-    draw();
-  }
-  $("#analyzer-plot").onchange = changePlot;
-  changePlot();
 }
 
-export async function analyzer(signal, reset) {
-  const catalog = await api("datasets", { signal });
+function diagnostics(ds, model) {
+  const corr = model.vif.map((v, i) => [
+    label(ds, v.name),
+    ...model.correlation[i].map((c) => num(c)),
+  ]);
+  const influence = model.row_indices
+    .map((_, i) => i)
+    .sort((a, b) => (model.cooks_d[b] ?? -1) - (model.cooks_d[a] ?? -1))
+    .slice(0, 10)
+    .map((i) => [
+      model.row_indices[i] + 1,
+      num(model.leverage[i]),
+      num(model.studentized[i]),
+      num(model.cooks_d[i]),
+    ]);
+  const testCards = model.tests
+    .map((t) => {
+      const decision =
+        t.p_value === null
+          ? "Недостаточно данных для вывода"
+          : t.p_value < 0.05
+            ? "H₀ отвергается на уровне 5%"
+            : "Оснований отвергнуть H₀ на уровне 5% недостаточно";
+      return `<details class="test-result"><summary><span>${esc(t.title)}</span><span class="mini">p ${t.p_value === null ? "не определено" : t.p_value < 0.0001 ? "&lt; 0,0001" : "= " + num(t.p_value, 4)}</span></summary><p>H₀. ${esc(t.null_hypothesis)}</p><p>${esc(t.distribution)} · статистика ${num(t.statistic, 4)}. ${esc(decision)}.</p><p class="small-note">${esc(t.note)}</p></details>`;
+    })
+    .join("");
+  return `<h2>Диагностика модели</h2><p class="mini">Нажмите на название теста, чтобы увидеть гипотезу и вывод.</p>${testCards}
+    <details class="test-result"><summary>Ранг и мультиколлинеарность</summary><p>Ранг матрицы ${model.rank} из ${model.p}. VIF относится к каждому члену построенной спецификации. Высокие значения указывают на трудности в оценке отдельных коэффициентов.</p>
+    ${table(
+      ["Член модели", "VIF"],
+      model.vif.map((v) => [label(ds, v.name), num(v.value)]),
+    )}
+    <h3>Корреляции членов модели</h3>${table(["", ...model.vif.map((v) => label(ds, v.name))], corr)}</details>
+    <details class="test-result"><summary>Влияние наблюдений</summary><p>Показаны до десяти строк с наибольшим расстоянием Кука. Рычаг характеризует положение по факторам. Большой студентизированный остаток указывает на необычное значение отклика при данном X.</p>
+    ${table(["Строка", "Рычаг", "Внешне студ. остаток", "D Кука"], influence)}</details>
+    <details class="test-result"><summary>Границы проверки условий Гаусса — Маркова</summary><p>При линейности по параметрам, полном ранге, условном среднем ошибки E(u | X) = 0 и условной ковариации ошибок σ²I оценки МНК имеют наименьшую дисперсию среди линейных несмещённых оценок. Полный ранг проверен по матрице модели. Экзогенность и независимость наблюдений нужно обосновать устройством исследования. Для LPM дисперсия обычно зависит от вероятности события.</p></details>`;
+}
+
+function sampleInfo(ds) {
+  const href = ds.source_url?.startsWith("https://") ? ds.source_url : null;
+  const metadata = ds.columns.map((key) => [
+    key,
+    label(ds, key),
+    ds.units?.[key] || "—",
+    ds.numeric_columns.includes(key) ? "число" : "текст / пропуски",
+  ]);
+  return `<h2>${esc(ds.title || ds.filename || "Загруженные данные")}</h2><p>${esc(ds.description || "")}</p>
+    ${ds.source ? `<p class="small-note">Источник — ${href ? `<a href="${esc(href)}" target="_blank" rel="noreferrer">${esc(ds.source)}</a>` : esc(ds.source)}. ${esc(ds.license || "")}</p>` : ""}
+    <details class="test-result"><summary>Переменные и единицы измерения</summary>${table(["Столбец", "Значение", "Единицы", "Тип"], metadata)}</details>
+    ${numericPreview(ds)}`;
+}
+
+const panes = [
+  ["graphs", "Графики"],
+  ["coef", "Коэффициенты"],
+  ["diagnostics", "Диагностика"],
+  ["tests", "Гипотезы"],
+  ["data", "Таблица"],
+];
+
+export async function analyzer(signal, reset, initial) {
+  const [catalog, models] = await Promise.all([
+    api("datasets", { signal }),
+    api("models", { signal }),
+  ]);
   if (signal.aborted) return;
+  const groups = [
+    ...new Set(catalog.map((d) => d.collection || "Учебные наборы")),
+  ];
+  const options = groups
+    .map(
+      (group) =>
+        `<optgroup label="${esc(group)}">${catalog
+          .filter((d) => (d.collection || "Учебные наборы") === group)
+          .map((d) => option(d.id, d.title))
+          .join("")}</optgroup>`,
+    )
+    .join("");
   $("#content").innerHTML =
     heading(
       "Анализ данных",
-      "Выберите переменные и оцените линейную регрессию с константой.",
+      "Оцените зависимость и проверьте её по наблюдениям.",
     ) +
-    '<div class="two-grid"><section class="card controls">' +
-    controlTitle("Данные") +
-    selects(
-      "source",
-      "Набор данных",
-      catalog.map((d) => option(d.id, d.title)).join("") +
-        option("csv", "Свой CSV"),
-    ) +
-    `<div id="import-fields" hidden><label class="label" for="csv-file">Файл CSV · UTF-8, до 5 МиБ</label>
-    <input type="file" id="csv-file" accept=".csv,text/csv">
-    ${selects("delimiter", "Разделитель столбцов", option("comma", "Запятая") + option("semicolon", "Точка с запятой"))}
-    ${selects("decimal", "Десятичный разделитель", option("dot", "Точка") + option("comma", "Запятая"))}<button id="retry-import" class="btn wide" hidden>Прочитать файл ещё раз</button></div>
-    <p id="data-info" class="small-note"></p></section>
-    <section class="card controls">${controlTitle("Спецификация")}<div id="settings"></div></section></div>
-    <div id="analysis-status" role="status" aria-live="polite"></div><div id="preview"></div><div id="analysis-result"></div>`;
+    `<div class="analysis-tools card"><div>${selects("source", "Набор данных", options + option("csv", "Загрузить свой CSV…"))}</div>
+    <div>${selects("model-spec", "Форма модели", models.map((m) => option(m.id, m.title)).join(""))}</div>
+    <button id="estimate" class="btn primary" type="button">Оценить модель</button></div>
+    <div id="import-fields" class="card csv-settings" hidden><div><label class="label" for="csv-file">Файл CSV · UTF-8, до 5 МиБ</label><input type="file" id="csv-file" accept=".csv,text/csv"></div>
+    <div>${selects("delimiter", "Разделитель полей", option("comma", "Запятая") + option("semicolon", "Точка с запятой"))}</div>
+    <div>${selects("decimal", "Десятичный знак", option("dot", "Точка") + option("comma", "Запятая"))}</div><button id="retry-import" type="button" class="btn" hidden>Прочитать файл ещё раз</button></div>
+    <div id="analysis-status" role="status" aria-live="polite"></div>
+    <div class="analysis-layout"><section id="analysis-result" class="card">
+    <div class="analysis-tabs" id="report-tabs" aria-label="Результаты анализа">${panes.map(([id, name]) => `<button type="button" data-pane="${id}">${name}</button>`).join("")}</div>
+    <div id="report-body"></div><div id="model-metrics"></div></section>
+    <aside class="card controls analysis-settings"><h2>Переменные</h2><div id="settings"></div><div id="model-guide"></div></aside></div>`;
+  $("#source").value = catalog.some((d) => d.id === initial)
+    ? initial
+    : "engel";
   $("#reset").onclick = reset;
-  $("#source").value = "engel";
-
   let ds = null,
-    request;
-  signal.addEventListener("abort", () => request?.abort(), { once: true });
+    report = null,
+    pane = "graphs",
+    request,
+    disposeGraph,
+    paneSignal,
+    activeModel;
+  const modelDef = () => models.find((m) => m.id === $("#model-spec").value);
+  signal.addEventListener(
+    "abort",
+    () => {
+      request?.abort();
+      disposeGraph?.();
+      paneSignal?.abort();
+    },
+    { once: true },
+  );
   function begin() {
     request?.abort();
     request = new AbortController();
     return request.signal;
   }
-  function status(message, error = false) {
+  function status(text, error = false) {
     const el = $("#analysis-status");
     el.className = error ? "error" : "status";
-    el.textContent = message;
+    el.textContent = text;
   }
-  function invalidate() {
+  function clearReport() {
+    if (ds && $("#response")) {
+      const x = selectedX(),
+        suggested = ds.x || [];
+      const matches =
+        ds.y === $("#response").value &&
+        x.length === suggested.length &&
+        x.every((key) => suggested.includes(key));
+      $(".heading .lead").textContent =
+        matches && ds.question
+          ? ds.question
+          : "Изучите связь выбранного отклика с факторами.";
+    }
     request?.abort();
-    $("#analysis-result").replaceChildren();
+    report = null;
     status("");
+    $("#model-metrics").replaceChildren();
+    showPane();
   }
+  function showPane() {
+    disposeGraph?.();
+    disposeGraph = null;
+    paneSignal?.abort();
+    paneSignal = new AbortController();
+    document
+      .querySelectorAll("[data-pane]")
+      .forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.pane === pane)),
+      );
+    const body = $("#report-body");
+    body.replaceChildren();
+    $("#model-metrics").hidden = !report || pane !== "graphs";
+    if (!ds) {
+      body.innerHTML =
+        '<p class="plot-empty">Выберите набор данных или загрузите CSV.</p>';
+      return;
+    }
+    if (pane === "data") {
+      body.innerHTML = sampleInfo(ds);
+      return;
+    }
+    if (pane === "tests") {
+      mountSampleTests(body, ds, paneSignal.signal);
+      return;
+    }
+    if (!report) {
+      body.innerHTML =
+        '<p class="plot-empty">Выберите переменные и нажмите «Оценить модель».</p>';
+      return;
+    }
+    if (pane === "graphs")
+      disposeGraph = mountGraphs(
+        body,
+        report.dataset,
+        report.model,
+        activeModel,
+      );
+    if (pane === "coef") coefficients(report.dataset, report.model);
+    if (pane === "diagnostics")
+      body.innerHTML = diagnostics(report.dataset, report.model);
+  }
+  document.querySelectorAll("[data-pane]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        pane = b.dataset.pane;
+        showPane();
+      }),
+  );
   const selectedX = () =>
-    [...document.querySelectorAll("#predictors input:checked")].map(
-      (input) => input.value,
+    Array.from(
+      document.querySelectorAll("#predictors input:checked"),
+      (i) => i.value,
     );
   function choices(keep) {
-    const target = $("#response").value;
-    const options = ds.numeric_columns.filter((key) => key !== target);
+    const options = ds.numeric_columns.filter(
+      (key) => key !== $("#response").value,
+    );
     $("#predictors").innerHTML = options
       .map(
         (key) =>
-          `<label class="check"><input type="checkbox" value="${esc(key)}" ${keep.includes(key) ? "checked" : ""}> ${esc(label(ds, key))}</label>`,
+          `<label class="check"><input type="checkbox" value="${esc(key)}" ${keep.includes(key) ? "checked" : ""}>${esc(label(ds, key))}</label>`,
       )
       .join("");
-    $("#predictors").onchange = invalidate;
+  }
+  function guide() {
+    const m = modelDef();
+    if (!m) return;
+    $("#model-guide").innerHTML =
+      `<div class="model-equation">${esc(m.formula)}</div><p>${esc(m.requirements)}</p>
+       <details><summary>Как читать модель</summary><p>${esc(m.interpretation)}</p></details>`;
+    const covariance = $("#covariance");
+    if (covariance) {
+      covariance.disabled = m.id === "lpm";
+      if (m.id === "lpm") covariance.value = "HC3";
+    }
   }
   async function estimate() {
-    invalidate();
-    const x = selectedX(),
-      y = $("#response").value;
-    if (!x.length || x.length > 10) {
-      status("Выберите от 1 до 10 объясняющих переменных.", true);
+    clearReport();
+    if (!ds || !$("#response")) {
+      status("Выберите набор с двумя или более числовыми переменными.", true);
       return;
     }
+    const x = selectedX(),
+      y = $("#response").value,
+      form = modelDef();
+    if (x.length < form.min_x || x.length > form.max_x) {
+      status(`Проверьте выбор X. ${form.requirements}`, true);
+      return;
+    }
+    const snapshot = { ...ds, x, y },
+      columns = [y, ...x],
+      indexes = columns.map((k) => ds.columns.indexOf(k));
     const active = begin();
-    status("Идёт расчёт модели…");
-    const snapshot = { ...ds, y, x };
+    status("Расчёт модели…");
     try {
-      // Only transmit variables used by the regression; preserve original row ordering.
-      const columns = [y, ...x],
-        indexes = columns.map((key) => ds.columns.indexOf(key));
-      const result = await post(
+      const model = await post(
         "regression",
-        bodyFor(snapshot, {
+        {
           columns,
           rows: ds.rows.map((row) => indexes.map((i) => row[i])),
+          x,
+          y,
           covariance: $("#covariance").value,
           drop_missing: $("#drop-missing").checked,
-        }),
+          specification: form.id,
+          extended: true,
+        },
         active,
       );
-      if (!active.aborted) {
-        status("");
-        renderReport(snapshot, result);
-      }
-    } catch (error) {
-      if (!active.aborted) status(requestError(error), true);
+      if (active.aborted) return;
+      activeModel = form;
+      report = { dataset: snapshot, model };
+      const mode = model.covariance === "HC3" ? "HC3" : "классические SE";
+      $("#model-metrics").innerHTML =
+        `<div><span>Наблюдения</span><strong>${model.n}</strong></div><div><span>R²</span><strong>${num(model.r2)}</strong></div>
+      <div><span>Скорр. R²</span><strong>${num(model.adjusted_r2)}</strong></div><div><span>Ошибки</span><strong>${mode}</strong></div>`;
+      showPane();
+      const messages = [
+        ...(model.dropped
+          ? [`Исключено строк с пропусками: ${model.dropped}.`]
+          : []),
+        ...model.warnings,
+      ];
+      status(messages.join(" "));
+    } catch (e) {
+      if (!active.aborted) status(requestError(e), true);
     }
   }
   function configure() {
-    $("#data-info").textContent =
-      ds.description ||
-      "Загруженные значения используются только для текущего анализа.";
-    $("#preview").innerHTML = numericPreview(ds);
-    if (ds.numeric_columns.length < 2) {
-      status(
-        "Для регрессии нужны хотя бы два числовых столбца. Проверьте содержимое CSV и параметры импорта.",
-        true,
-      );
-      return;
+    $(".heading .lead").textContent =
+      ds.question || "Выберите отклик и факторы для своего исследования.";
+    const numeric = ds.numeric_columns;
+    const canFit = numeric.length >= 2;
+    $("#estimate").disabled = !canFit;
+    $("#model-spec").disabled = !canFit;
+    if (!canFit) {
+      pane = "tests";
+      $(".heading .lead").textContent =
+        "Выберите гипотезу для загруженных переменных.";
     }
     $("#settings").innerHTML =
-      selects(
-        "response",
-        "Зависимая переменная Y",
-        ds.numeric_columns.map((key) => option(key, label(ds, key))).join(""),
-      ) +
-      '<fieldset><legend class="label">Объясняющие переменные X</legend><div class="checks" id="predictors"></div></fieldset>' +
-      selects(
-        "covariance",
-        "Стандартные ошибки",
-        option("classical", "Классические") + option("HC3", "Устойчивые HC3"),
-      ) +
-      '<div class="field">' +
-      check("drop-missing", "Исключить строки с пропусками в X или Y") +
-      '</div><button class="btn primary" id="estimate">Оценить модель</button>';
-    $("#response").value = ds.y || ds.numeric_columns.at(-1);
-    choices(ds.x || [ds.numeric_columns[0]]);
-    $("#response").onchange = () => {
-      const keep = selectedX();
-      invalidate();
-      choices(keep);
-    };
-    $("#covariance").onchange = invalidate;
-    $("#drop-missing").onchange = invalidate;
-    $("#estimate").onclick = estimate;
+      numeric.length < 2
+        ? "<p>Для регрессии нужны числовой отклик и числовой фактор. Для этого набора доступны проверки по исходным данным.</p>"
+        : selects(
+            "response",
+            "Отклик Y",
+            numeric.map((k) => option(k, label(ds, k))).join(""),
+          ) +
+          '<fieldset><legend class="label">Факторы X</legend><div id="predictors"></div></fieldset>' +
+          selects(
+            "covariance",
+            "Стандартные ошибки",
+            option("classical", "Классические") +
+              option("HC3", "Устойчивые HC3"),
+          ) +
+          '<div class="missing-check">' +
+          check("drop-missing", "Исключить строки с пропусками") +
+          "</div>";
+    if (numeric.length >= 2) {
+      $("#response").value = ds.y || numeric.at(-1);
+      choices(ds.x || [numeric[0]]);
+      $("#response").onchange = () => {
+        const keep = selectedX();
+        choices(keep);
+        clearReport();
+      };
+      $("#predictors").onchange = clearReport;
+      $("#covariance").onchange = clearReport;
+      $("#drop-missing").onchange = clearReport;
+    }
+    if (canFit) guide();
+    showPane();
   }
-  async function loadSource(autoFit = false) {
-    invalidate();
+  async function loadSource(auto = false) {
+    $(".heading .lead").textContent =
+      $("#source").value === "csv"
+        ? "Загрузите таблицу с одной строкой на наблюдение."
+        : "Выберите пример и форму зависимости.";
     ds = null;
+    $("#estimate").disabled = true;
+    $("#model-spec").disabled = true;
+    clearReport();
     $("#settings").replaceChildren();
-    $("#preview").replaceChildren();
-    $("#data-info").textContent = "";
+    $("#model-guide").replaceChildren();
     const active = begin(),
       source = $("#source").value,
       file = $("#csv-file").files[0];
-    $("#retry-import").hidden = true;
     $("#import-fields").hidden = source !== "csv";
+    $("#retry-import").hidden = true;
     if (source === "csv" && !file) {
       status("Выберите файл CSV.");
       return;
@@ -425,16 +479,26 @@ export async function analyzer(signal, reset) {
             });
       if (active.aborted) return;
       ds = incoming;
+      if (file && source === "csv") ds.filename = file.name;
+      $("#model-spec").value = ds.example_model || "linear";
       status("");
       configure();
-      if (autoFit && ds.numeric_columns.length >= 2) await estimate();
-    } catch (error) {
+      if (auto && ds.numeric_columns.length >= 2) await estimate();
+    } catch (e) {
       if (!active.aborted) {
-        status(requestError(error), true);
+        status(requestError(e), true);
         $("#retry-import").hidden = source !== "csv";
       }
     }
   }
+  $("#model-spec").onchange = () => {
+    guide();
+    if (ds) estimate();
+  };
+  $("#estimate").onclick = () => {
+    if (pane === "tests" || pane === "data") pane = "graphs";
+    estimate();
+  };
   $("#retry-import").onclick = () => loadSource();
   $("#source").onchange = () => loadSource(true);
   for (const id of ["csv-file", "delimiter", "decimal"])

@@ -59,7 +59,7 @@ const plane = {
   title: "Регрессия в пространстве",
   intro:
     "Исследуйте выпуск предприятия при разных сочетаниях труда и капитала.",
-  task: "Зафиксируйте капитал. Как изменится прогноз выпуска при росте труда на единицу?",
+  task: "Переключитесь на ручную плоскость и обнулите коэффициент капитала. У каких предприятий прогноз отклонится сильнее всего?",
   chart: "Труд, капитал и выпуск",
   question: "Что показывает коэффициент при труде?",
   answers: [
@@ -395,9 +395,7 @@ function planeLab(ds, fit, signal) {
   let c = [...optimal],
     requested = [...optimal],
     current = fit,
-    tab = "graph",
-    sliceX = 2,
-    sliceZ = 2;
+    tab = "graph";
   let camera = { angle: (-145 * Math.PI) / 180, elevation: 0.39, zoom: 1 },
     drag = null;
   function drawGraph() {
@@ -426,26 +424,6 @@ function planeLab(ds, fit, signal) {
       $("#mode").value === "ols" ? "Уравнение МНК" : "Ручная плоскость",
     );
   }
-  function drawSlices() {
-    $("#slice-z-chart").innerHTML = plot2d({
-      x: [1, 3],
-      y: [c[0] + c[1] + c[2] * sliceZ, c[0] + 3 * c[1] + c[2] * sliceZ],
-      lines: [{ b0: c[0] + c[2] * sliceZ, b1: c[1] }],
-      xLabel: "Труд",
-      yLabel: "Прогноз выпуска",
-      title: "Срез при фиксированном капитале",
-      compact: true,
-    });
-    $("#slice-x-chart").innerHTML = plot2d({
-      x: [1, 3],
-      y: [c[0] + c[1] * sliceX + c[2], c[0] + c[1] * sliceX + 3 * c[2]],
-      lines: [{ b0: c[0] + c[1] * sliceX, b1: c[2] }],
-      xLabel: "Капитал",
-      yLabel: "Прогноз выпуска",
-      title: "Срез при фиксированном труде",
-      compact: true,
-    });
-  }
   function draw() {
     drawGraph();
     $("#results").innerHTML =
@@ -456,26 +434,9 @@ function planeLab(ds, fit, signal) {
         ["R²", num(current.r2)],
       ]) +
       block(
-        "Срезы плоскости",
-        '<p>Каждая прямая показывает прогноз при фиксированном значении другого ресурса. Наклон среза равен соответствующему коэффициенту плоскости.</p><div class="two-grid"><div>' +
-          slider("slice-z", "Капитал", "x₂", sliceZ, 1, 3, 0.1) +
-          '<div id="slice-z-chart"></div></div><div>' +
-          slider("slice-x", "Труд", "x₁", sliceX, 1, 3, 0.1) +
-          '<div id="slice-x-chart"></div></div></div>',
-      ) +
-      block(
         "Связанные ресурсы",
         '<p>Если труд и капитал меняются почти синхронно, оценить вклад каждого сложнее. <a href="#diagnostic/collinearity">Проверьте это на симуляции мультиколлинеарности.</a></p>',
       );
-    bindSlider("slice-x", (v) => {
-      sliceX = v;
-      drawSlices();
-    });
-    bindSlider("slice-z", (v) => {
-      sliceZ = v;
-      drawSlices();
-    });
-    drawSlices();
   }
   const update = latest(
     signal,
@@ -503,13 +464,21 @@ function planeLab(ds, fit, signal) {
       update(50);
     }),
   );
+  let frame = 0;
+  function queueDraw() {
+    if (!frame) frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!signal.aborted) drawGraph();
+    });
+  }
+  signal.addEventListener("abort", () => cancelAnimationFrame(frame), { once: true });
   bindSlider("camera", (v) => {
     camera.angle = (v * Math.PI) / 180;
-    drawGraph();
+    queueDraw();
   });
   bindSlider("zoom", (v) => {
     camera.zoom = v;
-    drawGraph();
+    queueDraw();
   });
   $("#camera-reset").onclick = () => {
     camera = { angle: (-145 * Math.PI) / 180, elevation: 0.39, zoom: 1 };
@@ -520,7 +489,7 @@ function planeLab(ds, fit, signal) {
       $("#" + id).value = v;
       $("#" + id + "-number").value = v;
     }
-    drawGraph();
+    queueDraw();
   };
   $("#chart").onpointerdown = (e) => {
     if (!e.target.closest(".plane")) return;
@@ -539,7 +508,7 @@ function planeLab(ds, fit, signal) {
     );
     $("#camera").value = degrees;
     $("#camera-number").value = degrees;
-    drawGraph();
+    queueDraw();
   };
   $("#chart").onlostpointercapture = () => {
     drag = null;

@@ -13,13 +13,27 @@ export function esc(value) {
   );
 }
 export const $ = (selector, root = document) => root.querySelector(selector);
-export const num = (value, precision = 3) =>
-  Number.isFinite(value)
-    ? value.toLocaleString("ru-RU", { maximumFractionDigits: precision })
-    : "не вычисляется";
+// Creating Intl.NumberFormat for every plotted point dominates a redraw on small devices.
+const formats = new Map();
+export function num(value, precision = 3) {
+  if (!Number.isFinite(value)) return "не вычисляется";
+  const magnitude = Math.abs(value);
+  const scientific =
+    magnitude >= 1e8 || (magnitude > 0 && magnitude < 0.5 * 10 ** -precision);
+  const key = scientific ? "sci" : precision;
+  if (!formats.has(key)) {
+    const options = scientific
+      ? { notation: "scientific", maximumSignificantDigits: 4 }
+      : { maximumFractionDigits: precision };
+    formats.set(key, new Intl.NumberFormat("ru-RU", options));
+  }
+  return formats.get(key).format(value);
+}
 export const label = (dataset, key) =>
   Object.hasOwn(dataset.labels || {}, key) ? dataset.labels[key] : key;
 const paths = {
+  quizzes:
+    '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 1.5 1.5L11 7m2 2h4m-10 6 1.5 1.5L11 13m2 2h4"/>',
   lab: '<path d="M9 3h6m-5 0v7L4 19a1.2 1.2 0 0 0 1 2h14a1.2 1.2 0 0 0 1-2l-6-9V3M8 15h8"/>',
   manual:
     '<path d="M3 4v16h18M6 16l13-11"/><circle cx="8" cy="11" r="1"/><circle cx="13" cy="13" r="1"/><circle cx="17" cy="6" r="1"/>',

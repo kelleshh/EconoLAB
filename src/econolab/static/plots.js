@@ -1,9 +1,15 @@
 import { esc, num } from "./view.js";
+import {
+  extent,
+  ticks,
+  tickStep,
+  line as pathLine,
+} from "./vendor/d3-geometry.js";
 
 const blue = "#3863ad",
   orange = "#b05b20",
   dot = "#394762";
-const minmax = (values) => [Math.min(...values), Math.max(...values)];
+const minmax = extent;
 function scale(values, target) {
   let [lo, hi] = minmax(values);
   // A constant prediction may differ across rows only by a few rounding units.
@@ -13,15 +19,10 @@ function scale(values, target) {
     lo -= padding;
     hi += padding;
   }
-  const rough = (hi - lo) / target;
-  const base = 10 ** Math.floor(Math.log10(rough));
-  const step = ([1, 2, 2.5, 5, 10].find((v) => v >= rough / base) || 10) * base;
+  const step = tickStep(lo, hi, target);
   const low = Math.floor(lo / step) * step,
     high = Math.ceil(hi / step) * step;
-  const ticks = Array.from(
-    { length: Math.round((high - low) / step) + 1 },
-    (_, i) => low + i * step,
-  );
+  const tickValues = ticks(low, high, Math.round((high - low) / step));
   // A shared origin keeps closely spaced ticks readable at large absolute levels.
   const origin = Math.abs(low) > 10000 * (high - low) ? low : 0;
   const decimals = Math.max(0, Math.min(16, 1 - Math.floor(Math.log10(step))));
@@ -41,52 +42,30 @@ function scale(values, target) {
           maximumSignificantDigits: 16,
         }) +
         ")";
-  return { lo: low, hi: high, ticks, tickLabel, title };
+  return { lo: low, hi: high, ticks: tickValues, tickLabel, title };
 }
 function tickText(n) {
   const v = Math.abs(n);
   return v && (v >= 1e6 || v < 0.001) ? n.toExponential(1) : num(n, 4);
 }
 function line(x1, y1, x2, y2, attrs = "") {
-  return (
-    '<line x1="' +
-    x1 +
-    '" y1="' +
-    y1 +
-    '" x2="' +
-    x2 +
-    '" y2="' +
-    y2 +
-    '" ' +
-    attrs +
-    "/>"
-  );
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${attrs}/>`;
 }
 function txt(x, y, text, attrs = "") {
-  return (
-    '<text x="' + x + '" y="' + y + '" ' + attrs + ">" + esc(text) + "</text>"
-  );
+  return `<text x="${x}" y="${y}" ${attrs}>${esc(text)}</text>`;
 }
 function circle(x, y, r, color, title) {
-  return (
-    '<circle class="pt" cx="' +
-    x +
-    '" cy="' +
-    y +
-    '" r="' +
-    r +
-    '" fill="' +
-    color +
-    '" stroke="white" stroke-width="1.3"><title>' +
-    esc(title) +
-    "</title></circle>"
-  );
+  return `<circle class="pt" cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="white" stroke-width="1"><title>${esc(title)}</title></circle>`;
 }
 // Each line is supplied by the fitted model. Axis bounds also include its end points.
 export function plot2d({
   x,
   y,
   lines = [],
+  curve = null,
+  ids = null,
+  radii = null,
+  detail = null,
   fitted = null,
   added = -1,
   xLabel,
@@ -97,15 +76,22 @@ export function plot2d({
   bars = false,
   zero = false,
   compact = false,
+  width = null,
 }) {
-  const small = window.matchMedia("(max-width: 650px)").matches;
-  const w = small ? 500 : 690,
+  const available =
+    width || document.querySelector("#chart")?.clientWidth || window.innerWidth;
+  const small = available < 510;
+  const w = small ? Math.max(310, Math.min(470, available)) : 690,
     h = compact ? 260 : 350;
   const l = small ? 49 : 60,
     r = w - 23,
     t = 34,
     b = h - 48;
-  const xs = scale(xBounds || x, compact ? 4 : 7);
+  const xTicks = Math.max(
+    2,
+    Math.min(compact ? 4 : 7, Math.floor((available - 76) / 95)),
+  );
+  const xs = scale(xBounds || x, xTicks);
   const lineEnds = lines.flatMap((s) => [
     s.b0 + s.b1 * xs.lo,
     s.b0 + s.b1 * xs.hi,
@@ -115,6 +101,7 @@ export function plot2d({
       ...(yBounds || y),
       ...lineEnds,
       ...(fitted || []),
+      ...(curve ? curve.y.filter(Number.isFinite) : []),
       ...(bars || zero ? [0] : []),
     ],
     5,
@@ -173,10 +160,27 @@ export function plot2d({
         (s.manual ? 'stroke-dasharray="9 6"' : ""),
     );
   }
+  if (curve) {
+    const path = pathLine()
+      .defined((_, i) => Number.isFinite(curve.y[i]))
+      .x((v) => px(v))
+      .y((_, i) => py(curve.y[i]))(curve.x);
+    if (path)
+      svg += `<path class="model-curve" d="${path}" fill="none" stroke="${blue}" stroke-width="3"/>`;
+  }
   x.forEach((v, i) => {
     const xx = px(v),
       yy = py(y[i]),
-      hint = xLabel + " = " + num(v) + "; " + yLabel + " = " + num(y[i]);
+      hint =
+        (ids ? "Строка " + ids[i] + " · " : "") +
+        xLabel +
+        " = " +
+        num(v) +
+        "; " +
+        yLabel +
+        " = " +
+        num(y[i]) +
+        (detail ? " · " + detail[i] : "");
     if (bars) {
       const width = Math.min(32, ((r - l) / x.length) * 0.65);
       svg +=
@@ -203,7 +207,13 @@ export function plot2d({
         esc(hint) +
         "</title></path>";
     } else {
-      svg += circle(xx, yy, x.length > 100 ? 3.3 : 5.8, dot, hint);
+      svg += circle(
+        xx,
+        yy,
+        radii?.[i] ?? (x.length > 100 ? 3.3 : 5.8),
+        radii ? orange : dot,
+        hint,
+      );
     }
   });
   return '<div class="graph-wrap">' + svg + "</svg></div>";
